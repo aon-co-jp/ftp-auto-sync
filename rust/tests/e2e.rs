@@ -187,3 +187,46 @@ fn multi_deploy_targets_only_skips_default_ftp() {
     assert!(!srv.join("site/x/a.txt").exists());
     assert_eq!(fs::read_to_string(srv.join("site/x/t/a.txt")).unwrap(), "v");
 }
+
+#[test]
+fn profile_import_list_and_upload_via_profile() {
+    let t = tempfile::tempdir().unwrap();
+    let srv = t.path().join("srv");
+    let local = t.path().join("local");
+    let data = t.path().join("data");
+    fs::create_dir_all(srv.join("site")).unwrap();
+    fs::create_dir_all(local.join("x")).unwrap();
+    let port = start_server(srv.clone());
+    let f = local.join("x").join("a.txt");
+    fs::write(&f, "p").unwrap();
+    let cfg = write_cfg(t.path(), port, &local, r#""remote_root":"site","upload_time_skew_seconds":0"#);
+    let exe = env!("CARGO_BIN_EXE_ftp-auto-sync");
+    let out = Command::new(exe)
+        .args(["--import-profile", cfg.to_str().unwrap(), "--profile-name", "My Shop"])
+        .env("FTP_AUTOSYNC_DATA_DIR", &data)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("imported id=1"));
+    let out = Command::new(exe).args(["--list-profiles", "--search", "shop"]).env("FTP_AUTOSYNC_DATA_DIR", &data).output().unwrap();
+    assert!(String::from_utf8_lossy(&out.stdout).contains("1\tMy Shop"));
+    let exp = t.path().join("exp.json");
+    let ok = |args: &[&str]| {
+        let o = Command::new(exe).args(args).env("FTP_AUTOSYNC_DATA_DIR", &data).output().unwrap();
+        assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+        String::from_utf8_lossy(&o.stdout).trim().to_string()
+    };
+    ok(&["--export-profile", "1", "--export-to", exp.to_str().unwrap()]);
+    assert_eq!(fs::read_to_string(&exp).unwrap(), fs::read_to_string(&cfg).unwrap());
+    assert_eq!(ok(&["--duplicate-profile", "1", "--profile-name", "Copy"]), "duplicated id=2");
+    assert_eq!(ok(&["--delete-profile", "2"]), "deleted");
+    assert!(!ok(&["--list-profiles"]).contains("Copy"));
+    let out = Command::new(exe)
+        .args(["--profile", "1", "--assume-yes", "--once", f.to_str().unwrap()])
+        .env("FTP_AUTOSYNC_DATA_DIR", &data)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "uploaded");
+    assert_eq!(fs::read_to_string(srv.join("site/x/a.txt")).unwrap(), "p");
+}
