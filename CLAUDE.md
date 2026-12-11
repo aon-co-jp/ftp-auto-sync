@@ -14,3 +14,5 @@
 ## Rust 化の現状 / Rust port status (2026-12-12)
 **日本語**: 中核は `rust/` に実装済み(試験2件成功)。JSON は RJSON(git 依存、`from_str_secure`)、serde_json は 1.0.157 以上。承認ファイルは Python 版と互換。次: 単体試験(除外規則)、プロファイル(SQLite)、一斉配信、逆方向取得、画面、exe とインストーラーの試験。新しい REST は作らない。
 **English**: The core lives in `rust/` (2 tests pass). JSON uses RJSON (git dependency, `from_str_secure`) and serde_json >= 1.0.157. The approvals file is compatible with the Python version. Next: unit tests for the scope rules, SQLite profiles, multi-deploy, reverse download, GUI, and exe/installer tests. No new REST.
+
+- 2026-12-12: 規則の単体試験6件を追加(計8件成功) / 6 scope unit tests added (8 pass in total).

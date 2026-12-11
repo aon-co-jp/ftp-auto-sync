@@ -14,3 +14,5 @@
 ## Rust 化の方針 / Rust port policy (2026-12-12)
 **日本語**: 脆弱性の頻繁な修正を避けるため Rust へ移す。Python 版は動作を比較して同等と確認できるまで残す。JSON は RJSON、serde_json は 1.0.157 以上、REST は作らない。
 **English**: Move to Rust to avoid frequent vulnerability fixes. Keep the Python version until behaviour is verified equivalent. JSON via RJSON, serde_json >= 1.0.157, no REST.
+
+- 2026-12-12: 規則の単体試験6件を追加(計8件成功) / 6 scope unit tests added (8 pass in total).

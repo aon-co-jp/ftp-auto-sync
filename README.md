@@ -298,3 +298,5 @@ Issue・Pull Request を歓迎します。
 ## Rust 版(中核・試験済み) / Rust port (core, tested)
 **日本語**: `rust/` に Rust 版の中核を追加。監視・デバウンス・FTP/FTPS(ACCT 含む)・上書き前の退避・新しい時だけ送信・アンカー同期(承認の記録は Python 版と同じ署名)・除外/含める規則。本物の FTP サーバー(libunftp)に対する通し試験2件が成功(2026-12-12)。使い方: `cargo run -- -c config.json [--assume-yes] [--once FILE] [--test-login]`。**未移植**: 画面、AI 書き換え、一斉配信、逆方向取得、Git 連携、プロファイル(SQLite)。Python 版は検証が済むまで残す。
 **English**: `rust/` holds the Rust port of the core: watching with debounce, FTP/FTPS (incl. ACCT), backup before overwrite, upload only if newer, anchor sync (approvals use the same signature as the Python version) and exclude/include rules. Two end-to-end tests against a real FTP server (libunftp) pass (2026-12-12). Usage: `cargo run -- -c config.json [--assume-yes] [--once FILE] [--test-login]`. **Not ported yet**: GUI, AI rewrite, multi-deploy, reverse download, Git assist, SQLite profiles. The Python version stays until verified.
+
+- 2026-12-12: 規則の単体試験6件を追加(計8件成功) / 6 scope unit tests added (8 pass in total).
