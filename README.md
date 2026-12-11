@@ -310,3 +310,5 @@ Issue・Pull Request を歓迎します。
 - 2026-12-12: プロファイル(SQLite、Python 版と同じ表)を実装、単体13+通し6件成功 / SQLite profiles implemented (13 unit + 6 e2e tests pass).
 
 - 2026-12-12: Python 版の profiles.db と相互に読み書きできることを実測 / verified two-way compatibility with the Python profiles.db.
+
+- 2026-12-12: Rust 版のインストーラーを追加、インストール/アンインストールを実測 / CLI installer added; install and uninstall measured.
