@@ -6,6 +6,7 @@ mod multi;
 mod ftpx;
 mod paths;
 mod prepare;
+mod profiles;
 mod pyjson;
 mod scope;
 mod watcher;
@@ -33,6 +34,30 @@ struct Args {
     /// サーバー → ローカルへ再帰ダウンロード(Ver3 逆同期)。保存先は sync.v3_reverse_local
     #[arg(long)]
     download: bool,
+    /// 保存済みプロファイル(ID)の設定を使う(--config の代わり)
+    #[arg(long, value_name = "ID")]
+    profile: Option<i64>,
+    /// プロファイルの一覧を表示して終了する(--search で名前を絞り込み)
+    #[arg(long)]
+    list_profiles: bool,
+    #[arg(long, value_name = "TEXT", default_value = "")]
+    search: String,
+    /// JSON 設定ファイルをプロファイルとして取り込む(--profile-name で名前を指定)
+    #[arg(long, value_name = "FILE")]
+    import_profile: Option<PathBuf>,
+    #[arg(long, value_name = "NAME", default_value = "")]
+    profile_name: String,
+    /// プロファイルの設定を JSON ファイルへ書き出す(書き出し先は --export-to)
+    #[arg(long, value_name = "ID")]
+    export_profile: Option<i64>,
+    #[arg(long, value_name = "FILE")]
+    export_to: Option<PathBuf>,
+    /// プロファイルを複製する(新しい名前は --profile-name)
+    #[arg(long, value_name = "ID")]
+    duplicate_profile: Option<i64>,
+    /// プロファイルを削除する
+    #[arg(long, value_name = "ID")]
+    delete_profile: Option<i64>,
 }
 
 fn ask_stdin(msg: &str) -> bool {
@@ -54,10 +79,48 @@ fn main() {
 }
 
 fn real_main(args: Args) -> Result<(), String> {
-    if !args.config.is_file() {
-        return Err(format!("設定ファイルがありません: {}", args.config.display()));
+    if args.list_profiles || args.import_profile.is_some() || args.profile.is_some() || args.export_profile.is_some()
+        || args.duplicate_profile.is_some() || args.delete_profile.is_some()
+    {
+        let store = profiles::ProfileStore::open(&profiles::profiles_db_path())?;
+        if args.list_profiles {
+            for (id, name) in store.search(&args.search, 500)? {
+                println!("{id}\t{name}");
+            }
+            return Ok(());
+        }
+        if let Some(id) = args.export_profile {
+            let dest = args.export_to.as_ref().ok_or("--export-to FILE が必要です")?;
+            store.export_config_json(id, dest)?;
+            println!("exported");
+            return Ok(());
+        }
+        if let Some(id) = args.duplicate_profile {
+            println!("duplicated id={}", store.duplicate(id, &args.profile_name)?);
+            return Ok(());
+        }
+        if let Some(id) = args.delete_profile {
+            store.delete(id)?;
+            println!("deleted");
+            return Ok(());
+        }
+        if let Some(src) = &args.import_profile {
+            let id = store.import_json_file(src, &args.profile_name)?;
+            println!("imported id={id}");
+            return Ok(());
+        }
     }
-    let cfg = config::load(&args.config)?;
+    let cfg = if let Some(id) = args.profile {
+        let store = profiles::ProfileStore::open(&profiles::profiles_db_path())?;
+        let (_name, json) = store.get(id)?.ok_or_else(|| format!("プロファイル id={id} が見つかりません"))?;
+        store.set_last_profile_id(Some(id))?;
+        config::parse(&json)?
+    } else {
+        if !args.config.is_file() {
+            return Err(format!("設定ファイルがありません: {}", args.config.display()));
+        }
+        config::load(&args.config)?
+    };
     if args.test_login {
         ftpx::test_login(&cfg.ftp)?;
         println!("OK");
