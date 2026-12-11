@@ -302,3 +302,5 @@ Issue・Pull Request を歓迎します。
 **English**: `rust/` holds the Rust port of the core: watching with debounce, FTP/FTPS (incl. ACCT), backup before overwrite, upload only if newer, anchor sync (approvals use the same signature as the Python version) and exclude/include rules. Two end-to-end tests against a real FTP server (libunftp) pass (2026-12-12). Usage: `cargo run -- -c config.json [--assume-yes] [--once FILE] [--test-login]`. **Not ported yet**: GUI, AI rewrite, multi-deploy, reverse download, Git assist, SQLite profiles. The Python version stays until verified.
 
 - 2026-12-12: 規則の単体試験6件を追加(計8件成功) / 6 scope unit tests added (8 pass in total).
+
+- 2026-12-12: 逆方向取得 `--download` を実装(通し試験あり、計9件成功) / reverse download `--download` implemented (9 tests pass).
