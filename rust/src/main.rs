@@ -2,6 +2,7 @@
 mod anchor;
 mod config;
 mod download;
+mod multi;
 mod ftpx;
 mod paths;
 mod prepare;

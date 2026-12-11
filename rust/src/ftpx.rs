@@ -168,21 +168,26 @@ pub fn upload_file(ftp: &mut Ftp, local: &Path, root: &Path, mapping: &Mapping, 
         log::debug!("アップロード対象外(アンカー外など): {}", local.display());
         return Ok(false);
     };
+    let payload = std::fs::read(local).map_err(|e| e.to_string())?;
+    upload_payload(ftp, &dir_parts, &filename, &payload, local, cfg)
+}
+
+/// 中身(バイト列)を dir_parts/filename へ送る。新しさ条件・旧版の退避は `upload_file` と同じ。
+pub fn upload_payload(ftp: &mut Ftp, dir_parts: &[String], filename: &str, payload: &[u8], local: &Path, cfg: &SyncCfg) -> Result<bool, String> {
     let start = ftp.pwd().map_err(|e| e.to_string())?;
     let result = (|| -> Result<bool, String> {
-        cwd_create_chain(ftp, &dir_parts);
-        if !should_upload_local_newer(ftp, &filename, local, cfg) {
+        cwd_create_chain(ftp, dir_parts);
+        if !should_upload_local_newer(ftp, filename, local, cfg) {
             return Ok(false);
         }
         if cfg.backup_remote_previous {
-            if let Err(e) = archive_previous(ftp, &filename) {
+            if let Err(e) = archive_previous(ftp, filename) {
                 log::warn!("リモート旧版の退避に失敗しました(そのまま上書きを試みます): {filename}: {e}");
             }
         }
-        let remote_display = dir_parts.iter().cloned().chain([filename.clone()]).collect::<Vec<_>>().join("/");
+        let remote_display = dir_parts.iter().map(String::as_str).chain([filename]).collect::<Vec<_>>().join("/");
         log::info!("UPLOAD {} -> {remote_display}", local.display());
-        let mut f = std::fs::File::open(local).map_err(|e| e.to_string())?;
-        ftp.put_file(&filename, &mut f).map_err(|e| e.to_string())?;
+        ftp.put_file(filename, &mut std::io::Cursor::new(payload)).map_err(|e| e.to_string())?;
         Ok(true)
     })();
     let _ = ftp.cwd(&start);
