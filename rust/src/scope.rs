@@ -86,3 +86,81 @@ pub fn should_skip(path: &Path, local_root: &Path, cfg: &SyncCfg, mapping: &Mapp
     let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy().to_lowercase())).unwrap_or_default();
     cfg.exclude_extensions.iter().any(|e| !ext.is_empty() && ext == e.to_lowercase())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::anchor::Mapping;
+    use std::path::PathBuf;
+
+    fn legacy() -> Mapping {
+        Mapping::Legacy { remote_root: "site".into() }
+    }
+
+    fn setup() -> (tempfile::TempDir, PathBuf) {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path().to_path_buf();
+        std::fs::create_dir_all(root.join("a/b")).unwrap();
+        std::fs::create_dir_all(root.join("node_modules")).unwrap();
+        std::fs::create_dir_all(root.join("shop.example.com")).unwrap();
+        for f in ["a/x.txt", "a/b/y.txt", "a/z.TMP", "node_modules/m.js", "shop.example.com/i.html"] {
+            std::fs::write(root.join(f), "x").unwrap();
+        }
+        (t, root)
+    }
+
+    #[test]
+    fn plain_file_is_synced() {
+        let (_t, r) = setup();
+        assert!(!should_skip(&r.join("a/x.txt"), &r, &SyncCfg::default(), &legacy()));
+    }
+
+    #[test]
+    fn exclude_names_and_extensions() {
+        let (_t, r) = setup();
+        let mut c = SyncCfg::default();
+        c.exclude_names = vec!["node_modules".into()];
+        c.exclude_extensions = vec![".tmp".into()];
+        assert!(should_skip(&r.join("node_modules/m.js"), &r, &c, &legacy()));
+        assert!(should_skip(&r.join("a/z.TMP"), &r, &c, &legacy()));
+        assert!(!should_skip(&r.join("a/x.txt"), &r, &c, &legacy()));
+    }
+
+    #[test]
+    fn star_exclude_beats_mark_include() {
+        let (_t, r) = setup();
+        let mut c = SyncCfg::default();
+        c.sync_star_exclude_rel_roots = vec!["a".into()];
+        c.sync_mark_include_rel_roots = vec!["a/b".into()];
+        assert!(should_skip_sync_scope(&r.join("a/b/y.txt"), &r, &c));
+    }
+
+    #[test]
+    fn domain_scope_needs_domain_like_folder_unless_marked() {
+        let (_t, r) = setup();
+        let mut c = SyncCfg::default();
+        c.sync_default_domain_scope = true;
+        assert!(should_skip_sync_scope(&r.join("a/x.txt"), &r, &c));
+        assert!(!should_skip_sync_scope(&r.join("shop.example.com/i.html"), &r, &c));
+        c.sync_mark_include_rel_roots = vec!["a".into()];
+        assert!(!should_skip_sync_scope(&r.join("a/x.txt"), &r, &c));
+    }
+
+    #[test]
+    fn depth_limit_counts_directories() {
+        let (_t, r) = setup();
+        let mut c = SyncCfg::default();
+        c.max_sync_directory_depth = 1;
+        assert!(!should_skip(&r.join("a/x.txt"), &r, &c, &legacy()));
+        assert!(should_skip(&r.join("a/b/y.txt"), &r, &c, &legacy()));
+        c.max_sync_directory_depth = -1;
+        assert!(!should_skip(&r.join("a/b/y.txt"), &r, &c, &legacy()));
+    }
+
+    #[test]
+    fn outside_root_is_skipped() {
+        let (_t, r) = setup();
+        let other = tempfile::tempdir().unwrap();
+        assert!(should_skip(&other.path().join("q.txt"), &r, &SyncCfg::default(), &legacy()));
+    }
+}

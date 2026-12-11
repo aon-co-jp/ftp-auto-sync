@@ -14,3 +14,7 @@
 ## 再開メッセージ(2026-12-12) / Resume message
 **日本語**: 前の続きです。`github.com/aon-co-jp/ftp-auto-sync` を clone し、`rust/` を `cargo test` で確認してください(通し試験2件が通る状態)。次は除外/含める規則の単体試験、SQLite プロファイル、一斉配信、逆方向取得、画面、exe とインストーラーの試験。確認不要、実測してから完了、秘密は書かない、新しい REST は作らない、日英で README・CLAUDE・PORTING・POLICY を更新して commit・push、返答は日本語のみ。
 **English**: Continuing. Clone `aon-co-jp/ftp-auto-sync` and run `cargo test` in `rust/` (two end-to-end tests pass). Next: unit tests for scope rules, SQLite profiles, multi-deploy, reverse download, GUI, exe/installer tests. No confirmation needed, verify before claiming done, no secrets, no new REST, update the four docs in Japanese and English, commit and push, reply in Japanese.
+
+## 追記 2026-12-12(2) / Update
+**日本語**: 除外・含める・ドメイン・深さの規則の単体試験6件を追加し、すべて成功。通し試験2件と合わせて計8件。次は SQLite プロファイル、一斉配信、逆方向取得。再開メッセージは上の節のとおり。
+**English**: Added 6 unit tests for the exclude/include/domain/depth rules; all pass (8 tests with the two end-to-end ones). Next: SQLite profiles, multi-deploy, reverse download. Resume message as in the section above.
