@@ -22,3 +22,7 @@
 ## 追記 2026-12-12(3) / Update
 **日本語**: 逆方向取得(Ver3)を実装: `--download`、保存先 `sync.v3_reverse_local`、起点 `sync.v3_reverse_remote_override`(空なら `remote_root`)。サーバー上のものだけ取得し、ローカルの余分なファイルは消さない。通し試験を追加し、計9件成功(本物の FTP サーバー 3 + 規則 6)。次: SQLite プロファイル、一斉配信。
 **English**: Reverse download (Ver3) is implemented: `--download`, destination `sync.v3_reverse_local`, source `sync.v3_reverse_remote_override` (falls back to `remote_root`). It only fetches what exists on the server and never deletes extra local files. An end-to-end test was added; 9 tests pass (3 against a real FTP server, 6 scope rules). Next: SQLite profiles, multi-deploy.
+
+## 追記 2026-12-12(4) / Update
+**日本語**: 一斉配信(`multi_deploy_mode` = `additional` / `targets_only`、`deploy_targets` 最大50)を実装。条件(パスの一部・先頭・ファイル名パターン)、ターゲット別の接続、`remote_append_path`、書き換え(`a|b|c` → 置換後、対象拡張子)に対応。AI による書き換えは未対応。試験は計15件成功(単体10 + 本物の FTP サーバー5)。次: SQLite プロファイル、画面、exe とインストーラー。
+**English**: Multi-deploy is implemented (`multi_deploy_mode` = `additional` / `targets_only`, up to 50 `deploy_targets`): path/prefix/filename-pattern conditions, per-target connections, `remote_append_path` and rewrites (`a|b|c` to a replacement, target extensions). AI rewriting is not supported. 15 tests pass (10 unit + 5 against a real FTP server). Next: SQLite profiles, GUI, exe and installer.
