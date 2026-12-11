@@ -1,0 +1,27 @@
+[package]
+name = "ftp-auto-sync"
+version = "0.1.0"
+edition = "2021"
+description = "ローカルフォルダを監視して FTP/FTPS へ自動アップロード(Python 版 ftp-auto-sync の Rust 版・中核)"
+license = "MIT"
+
+[dependencies]
+suppaftp = { version = "13", features = ["rustls-ring"] }
+notify = "9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.10"
+hex = "0.4"
+chrono = "0.4"
+log = "0.4"
+env_logger = "0.11"
+rjson = { git = "https://github.com/aon-co-jp/RJSON", features = ["full"] }
+clap = { version = "4", features = ["derive"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+
+[dev-dependencies]
+libunftp = "0.25.1"
+tempfile = "3"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time"] }
+unftp-sbe-fs = "0.4.1"
