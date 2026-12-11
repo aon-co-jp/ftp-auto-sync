@@ -1,6 +1,7 @@
 //! ftp-auto-sync(Rust 版・中核)。ローカルフォルダを監視して FTP/FTPS へ自動アップロードする。
 mod anchor;
 mod config;
+mod download;
 mod ftpx;
 mod paths;
 mod prepare;
@@ -28,6 +29,9 @@ struct Args {
     /// 監視せず、指定したファイルを 1 回だけアップロードして終了する
     #[arg(long, value_name = "FILE")]
     once: Option<PathBuf>,
+    /// サーバー → ローカルへ再帰ダウンロード(Ver3 逆同期)。保存先は sync.v3_reverse_local
+    #[arg(long)]
+    download: bool,
 }
 
 fn ask_stdin(msg: &str) -> bool {
@@ -56,6 +60,11 @@ fn real_main(args: Args) -> Result<(), String> {
     if args.test_login {
         ftpx::test_login(&cfg.ftp)?;
         println!("OK");
+        return Ok(());
+    }
+    if args.download {
+        let (f, d) = download::run(&cfg)?;
+        println!("downloaded files={f} dirs={d}");
         return Ok(());
     }
     let ask: Box<dyn Fn(&str) -> bool> = if args.assume_yes { Box::new(|_| true) } else { Box::new(ask_stdin) };
