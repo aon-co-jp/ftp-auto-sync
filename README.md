@@ -308,3 +308,5 @@ Issue・Pull Request を歓迎します。
 - 2026-12-12: 一斉配信を実装(AI 書き換えを除く、計15件成功) / multi-deploy implemented without AI rewrite (15 tests pass).
 
 - 2026-12-12: プロファイル(SQLite、Python 版と同じ表)を実装、単体13+通し6件成功 / SQLite profiles implemented (13 unit + 6 e2e tests pass).
+
+- 2026-12-12: Python 版の profiles.db と相互に読み書きできることを実測 / verified two-way compatibility with the Python profiles.db.
