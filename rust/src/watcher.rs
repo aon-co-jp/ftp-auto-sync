@@ -12,6 +12,10 @@ use std::time::{Duration, Instant};
 
 /// 1 ファイルをアップロードする(接続は毎回張る。Python 版と同じ)。
 pub fn upload_one(cfg: &Config, root: &Path, mapping: &Mapping, path: &Path) -> Result<bool, String> {
+    let mode = cfg.sync.multi_deploy_mode.trim().to_lowercase();
+    if mode == "additional" || mode == "targets_only" {
+        return crate::multi::run(cfg, root, mapping, path, &mode);
+    }
     let mut ftp = ftpx::connect(&cfg.ftp)?;
     let r = ftpx::upload_file(&mut ftp, path, root, mapping, &cfg.sync);
     let _ = ftp.quit();
@@ -26,9 +30,6 @@ pub fn run(cfg: &Config, mapping: &Mapping, stop: Arc<AtomicBool>) -> Result<(),
     }
     ftpx::test_login(&cfg.ftp)?;
     log::info!("FTP ログイン確認(NOOP)に成功しました。");
-    if cfg.sync.multi_deploy_mode != "off" && !cfg.sync.multi_deploy_mode.is_empty() {
-        log::warn!("multi_deploy_mode は Rust 版の中核では未対応です(無視します)。");
-    }
     if cfg.sync.ai_rewrite_on_upload || cfg.sync.v2_git_ai_prompt {
         log::warn!("AI 書き換え・Git 補助は Rust 版の中核では未対応です(無視します)。");
     }

@@ -18,3 +18,5 @@
 - 2026-12-12: 規則の単体試験6件を追加(計8件成功) / 6 scope unit tests added (8 pass in total).
 
 - 2026-12-12: 逆方向取得 `--download` を実装(通し試験あり、計9件成功) / reverse download `--download` implemented (9 tests pass).
+
+- 2026-12-12: 一斉配信を実装(AI 書き換えを除く、計15件成功) / multi-deploy implemented without AI rewrite (15 tests pass).

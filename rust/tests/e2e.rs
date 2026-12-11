@@ -145,3 +145,45 @@ fn reverse_download_copies_server_tree_and_keeps_local_extras() {
     assert_eq!(fs::read_to_string(dest.join("sub/deep/c.txt")).unwrap(), "C");
     assert_eq!(fs::read_to_string(dest.join("extra.txt")).unwrap(), "keep");
 }
+
+#[test]
+fn multi_deploy_additional_rewrites_for_matching_target() {
+    let t = tempfile::tempdir().unwrap();
+    let srv = t.path().join("srv");
+    let local = t.path().join("local");
+    let data = t.path().join("data");
+    fs::create_dir_all(srv.join("site")).unwrap();
+    fs::create_dir_all(local.join("x")).unwrap();
+    let port = start_server(srv.clone());
+    let f = local.join("x").join("a.html");
+    fs::write(&f, "host=old.example").unwrap();
+    let sync = r#""remote_root":"site","upload_time_skew_seconds":0,"multi_deploy_mode":"additional",
+"deploy_targets":[
+ {"enabled":true,"label":"mirror","remote_append_path":"mirror","filename_glob":"*.html",
+  "rewrite_pairs":[{"find":"old.example","replace":"new.example"}]},
+ {"enabled":true,"label":"css only","remote_append_path":"css","filename_glob":"*.css"}]"#;
+    let cfg = write_cfg(t.path(), port, &local, sync);
+    assert_eq!(run(&cfg, &f, &data), "uploaded");
+    assert_eq!(fs::read_to_string(srv.join("site/x/a.html")).unwrap(), "host=old.example");
+    assert_eq!(fs::read_to_string(srv.join("site/x/mirror/a.html")).unwrap(), "host=new.example");
+    assert!(!srv.join("site/x/css").exists());
+}
+
+#[test]
+fn multi_deploy_targets_only_skips_default_ftp() {
+    let t = tempfile::tempdir().unwrap();
+    let srv = t.path().join("srv");
+    let local = t.path().join("local");
+    let data = t.path().join("data");
+    fs::create_dir_all(srv.join("site")).unwrap();
+    fs::create_dir_all(local.join("x")).unwrap();
+    let port = start_server(srv.clone());
+    let f = local.join("x").join("a.txt");
+    fs::write(&f, "v").unwrap();
+    let sync = r#""remote_root":"site","upload_time_skew_seconds":0,"multi_deploy_mode":"targets_only",
+"deploy_targets":[{"enabled":true,"label":"only","remote_append_path":"t"}]"#;
+    let cfg = write_cfg(t.path(), port, &local, sync);
+    assert_eq!(run(&cfg, &f, &data), "uploaded");
+    assert!(!srv.join("site/x/a.txt").exists());
+    assert_eq!(fs::read_to_string(srv.join("site/x/t/a.txt")).unwrap(), "v");
+}

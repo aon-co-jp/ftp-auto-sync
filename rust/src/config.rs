@@ -35,11 +35,64 @@ pub struct DeltaMapping {
     pub remote_folder_names: Vec<String>,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RewritePair {
+    pub find: String,
+    pub replace: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DeployTarget {
+    pub enabled: bool,
+    pub label: String,
+    #[serde(default = "t")]
+    pub use_main_ftp: bool,
+    pub host: String,
+    #[serde(default = "port")]
+    pub port: u16,
+    pub username: String,
+    pub password: String,
+    pub use_tls: bool,
+    #[serde(default = "t")]
+    pub passive: bool,
+    pub remote_append_path: String,
+    pub local_path_contains: String,
+    pub local_path_prefix: String,
+    pub filename_glob: String,
+    pub rewrite_pairs: Vec<RewritePair>,
+    pub rewrite_extensions: String,
+}
+
+impl Default for DeployTarget {
+    fn default() -> Self {
+        DeployTarget {
+            enabled: false,
+            label: String::new(),
+            use_main_ftp: true,
+            host: String::new(),
+            port: 21,
+            username: String::new(),
+            password: String::new(),
+            use_tls: false,
+            passive: true,
+            remote_append_path: String::new(),
+            local_path_contains: String::new(),
+            local_path_prefix: String::new(),
+            filename_glob: String::new(),
+            rewrite_pairs: vec![],
+            rewrite_extensions: String::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SyncCfg {
     pub local_root: String,
     pub remote_root: String,
+    pub deploy_targets: Vec<DeployTarget>,
     pub v3_reverse_local: String,
     pub v3_reverse_remote_override: String,
     #[serde(default = "debounce")]
@@ -80,6 +133,7 @@ impl Default for SyncCfg {
         Self {
             local_root: String::new(),
             remote_root: String::new(),
+            deploy_targets: vec![],
             v3_reverse_local: String::new(),
             v3_reverse_remote_override: String::new(),
             debounce_seconds: 1.0,
