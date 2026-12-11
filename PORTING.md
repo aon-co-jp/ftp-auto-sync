@@ -34,3 +34,7 @@
 ## 追記 2026-12-12(6) / Update
 **日本語**: Python 版が作った `profiles.db`(日本語名つき)を Rust 版が一覧・複製でき、Rust 版が複製した行を Python 版が正しく読めることを実測で確認(`last_profile_id` も共有)。前の節の「未確認」は解消。次: 画面、exe とインストーラーの試験。
 **English**: Verified in both directions: the Rust port lists and duplicates entries in a `profiles.db` made by the Python version (with a Japanese name), and the Python version reads the row duplicated by Rust correctly (`last_profile_id` is shared). The earlier caveat is resolved. Next: GUI, exe and installer tests.
+
+## 追記 2026-12-12(7) / Update
+**日本語**: Rust 版(コマンド版)のインストーラー `installer/FTPAutoSyncCli.iss`(Inno Setup、管理者権限なし・ユーザー単位)を追加。ビルド成功、一時フォルダーへの無人インストール(終了コード0、exe と設定例が入り `--version` が動く、登録1件)と無人アンインストール(終了コード0、フォルダーと登録が消える)を実測。作成物 `release/Ftp-Auto-Sync-Cli_Setup_0.1.0.exe` はコミットしない。署名はしていない。未了: 画面、AI 機能、Git 連携、Release への添付。
+**English**: Added `installer/FTPAutoSyncCli.iss` (Inno Setup, per-user, no admin rights) for the Rust CLI. It builds; a silent install into a temp folder (exit 0, exe and example config present, `--version` works, one registry entry) and a silent uninstall (exit 0, folder and registration removed) were measured. The built `release/Ftp-Auto-Sync-Cli_Setup_0.1.0.exe` is not committed and is unsigned. Open: GUI, AI features, Git assist, attaching to a Release.
