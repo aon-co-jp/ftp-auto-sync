@@ -16,3 +16,5 @@
 **English**: The core lives in `rust/` (2 tests pass). JSON uses RJSON (git dependency, `from_str_secure`) and serde_json >= 1.0.157. The approvals file is compatible with the Python version. Next: unit tests for the scope rules, SQLite profiles, multi-deploy, reverse download, GUI, and exe/installer tests. No new REST.
 
 - 2026-12-12: 規則の単体試験6件を追加(計8件成功) / 6 scope unit tests added (8 pass in total).
+
+- 2026-12-12: 逆方向取得 `--download` を実装(通し試験あり、計9件成功) / reverse download `--download` implemented (9 tests pass).

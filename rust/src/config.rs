@@ -40,6 +40,8 @@ pub struct DeltaMapping {
 pub struct SyncCfg {
     pub local_root: String,
     pub remote_root: String,
+    pub v3_reverse_local: String,
+    pub v3_reverse_remote_override: String,
     #[serde(default = "debounce")]
     pub debounce_seconds: f64,
     #[serde(default = "neg1")]
@@ -78,6 +80,8 @@ impl Default for SyncCfg {
         Self {
             local_root: String::new(),
             remote_root: String::new(),
+            v3_reverse_local: String::new(),
+            v3_reverse_remote_override: String::new(),
             debounce_seconds: 1.0,
             max_sync_directory_depth: -1,
             backup_remote_previous: true,

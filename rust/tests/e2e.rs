@@ -112,3 +112,36 @@ fn anchor_auto_matches_same_name_folder_with_shifted_depth() {
     let appr = fs::read_to_string(data.join("anchor_sync_approvals.json")).unwrap();
     assert!(appr.contains("situation_sig"));
 }
+
+#[test]
+fn reverse_download_copies_server_tree_and_keeps_local_extras() {
+    let t = tempfile::tempdir().unwrap();
+    let srv = t.path().join("srv");
+    let local = t.path().join("local");
+    let dest = t.path().join("dl");
+    let data = t.path().join("data");
+    fs::create_dir_all(srv.join("site/sub/deep")).unwrap();
+    fs::create_dir_all(&local).unwrap();
+    fs::create_dir_all(&dest).unwrap();
+    fs::write(srv.join("site/a.txt"), "A").unwrap();
+    fs::write(srv.join("site/sub/b.txt"), "B").unwrap();
+    fs::write(srv.join("site/sub/deep/c.txt"), "C").unwrap();
+    fs::write(dest.join("extra.txt"), "keep").unwrap();
+    let port = start_server(srv.clone());
+    let sync = format!(
+        r#""remote_root":"site","v3_reverse_local":{}"#,
+        serde_json::to_string(&dest.to_string_lossy()).unwrap()
+    );
+    let cfg = write_cfg(t.path(), port, &local, &sync);
+    let out = Command::new(env!("CARGO_BIN_EXE_ftp-auto-sync"))
+        .args(["-c", cfg.to_str().unwrap(), "--download"])
+        .env("FTP_AUTOSYNC_DATA_DIR", &data)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("files=3 dirs=2"), "{}", String::from_utf8_lossy(&out.stdout));
+    assert_eq!(fs::read_to_string(dest.join("a.txt")).unwrap(), "A");
+    assert_eq!(fs::read_to_string(dest.join("sub/b.txt")).unwrap(), "B");
+    assert_eq!(fs::read_to_string(dest.join("sub/deep/c.txt")).unwrap(), "C");
+    assert_eq!(fs::read_to_string(dest.join("extra.txt")).unwrap(), "keep");
+}

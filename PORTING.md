@@ -18,3 +18,7 @@
 ## 追記 2026-12-12(2) / Update
 **日本語**: 除外・含める・ドメイン・深さの規則の単体試験6件を追加し、すべて成功。通し試験2件と合わせて計8件。次は SQLite プロファイル、一斉配信、逆方向取得。再開メッセージは上の節のとおり。
 **English**: Added 6 unit tests for the exclude/include/domain/depth rules; all pass (8 tests with the two end-to-end ones). Next: SQLite profiles, multi-deploy, reverse download. Resume message as in the section above.
+
+## 追記 2026-12-12(3) / Update
+**日本語**: 逆方向取得(Ver3)を実装: `--download`、保存先 `sync.v3_reverse_local`、起点 `sync.v3_reverse_remote_override`(空なら `remote_root`)。サーバー上のものだけ取得し、ローカルの余分なファイルは消さない。通し試験を追加し、計9件成功(本物の FTP サーバー 3 + 規則 6)。次: SQLite プロファイル、一斉配信。
+**English**: Reverse download (Ver3) is implemented: `--download`, destination `sync.v3_reverse_local`, source `sync.v3_reverse_remote_override` (falls back to `remote_root`). It only fetches what exists on the server and never deletes extra local files. An end-to-end test was added; 9 tests pass (3 against a real FTP server, 6 scope rules). Next: SQLite profiles, multi-deploy.
